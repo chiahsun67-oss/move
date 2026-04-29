@@ -1,0 +1,52 @@
+# Dependencies
+**/node_modules
+
+# Build output
+**/dist
+**/build
+**/.next
+
+# Expo
+**/.expo
+**/.expo-shared
+**/web-build
+
+# TypeScript
+**/*.tsbuildinfo
+
+# Test / coverage
+**/coverage
+**/.nyc_output
+
+# Logs
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+
+# Claude Code local state
+.claude/
+
+# Secrets — DO NOT remove these patterns
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Misc
+*.pem
+.eslintcache
+
+# Stray root file
+/package-lock.json

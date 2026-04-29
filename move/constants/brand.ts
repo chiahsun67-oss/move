@@ -1,0 +1,15 @@
+export const Brand = {
+  primary: '#F39C2D',
+  primaryDark: '#D97E0E',
+  primaryText: '#FFFFFF',
+  inputBg: '#E8F2EE',
+  inputBorder: '#D4E5DC',
+  inputIcon: '#3FA985',
+  textPrimary: '#1F2937',
+  textSecondary: '#6B7280',
+  textMuted: '#9CA3AF',
+  background: '#FFFFFF',
+  backgroundSoft: '#F8FAF9',
+  danger: '#DC2626',
+  link: '#F39C2D',
+};

@@ -1,0 +1,11 @@
+窩要開發 Android與iOS版手機登入運用，未來與資料庫連結
+logein 參考D:\AI\iphome13\move\APP login.webp，文字為中文繁體字型
+APP分為三層 首頁帳號、密碼、忘記密碼、新建帳號，登入後為歡迎使用語，第三層為工作選項
+有什麼遺漏在請提供建議方案
+
+後端 / 資料庫為Node/Python + PostgreSQL
+第三層「工作選項」選單？
+1. 請另開一個檔案.md，剛建議8點列為待開發任務資料
+2. Node + TypeScript）
+3.(A) 前端三層 UI（繁中 + 假資料）
+    
