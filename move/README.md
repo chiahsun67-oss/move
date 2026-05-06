@@ -76,13 +76,24 @@ You can start developing by editing the files inside the **app** directory. This
 | --- | --- |
 | Web、iOS 模擬器、實機 | `http://localhost:3000` |
 | Android 模擬器 | `http://10.0.2.2:3000` |
+| Android 實機(LAN) | 必須設成主機 LAN IP,例 `http://192.168.0.21:3000` |
 
-要指向遠端後端(例如測試機),啟動前先設環境變數:
+#### 設定方式 1:臨時環境變數(只影響該次啟動)
 
 ```bash
 # bash / git bash
 EXPO_PUBLIC_API_URL=http://192.168.x.x:3000 npm run web
 ```
+
+#### 設定方式 2:`.env` 檔(EAS build 必用)
+
+在 `move/` 建立 `.env`(已被 `.gitignore`,不會入版控):
+
+```
+EXPO_PUBLIC_API_URL=http://192.168.0.21:3000
+```
+
+> `EXPO_PUBLIC_*` 是 build-time 注入,改完一定要 **重啟 Metro / 重 build**,hot reload 不生效。
 
 ### 常見狀況
 
@@ -128,6 +139,67 @@ taskkill /PID <PID> /F
 如果同時跑後端 `node.exe`(port 3000),先用方式 1 確認 PID 再關,避免誤殺後端。
 
 > 同理,後端 port 3000 卡住時參考 `../backend/README.md` 的對應段落,把上面指令的 `8081` 換成 `3000` 即可。
+
+## EAS Build:部署到本地 Android 手機
+
+把 APP 打包成 standalone APK,直接安裝到實體手機測試。
+
+### 前置作業
+
+- 安裝 EAS CLI(全域):
+  ```powershell
+  npm install -g eas-cli
+  ```
+- 登入 Expo 帳號:
+  ```powershell
+  eas login
+  ```
+- 主機防火牆放行 TCP 3000(系統管理員 PowerShell,只需做一次):
+  ```powershell
+  New-NetFirewallRule -DisplayName "WMSM Backend 3000" -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow
+  ```
+- `move/.env` 設好 `EXPO_PUBLIC_API_URL` 指向主機 LAN IP(見上一節 [API base URL](#api-base-url))。
+- 主機與手機在同一 Wi-Fi。
+
+### 首次配置(每個專案只需做一次)
+
+```powershell
+cd move
+eas build:configure
+```
+
+會在 `move/` 產生 `eas.json`,並在 `app.json` 寫入 `android.package`(`com.chiahsun.move`)和 `extra.eas.projectId`。
+
+### Cleartext HTTP(本專案必要)
+
+Android 9+ 預設禁止明文 HTTP。本專案 backend 走 `http://`,需透過 `expo-build-properties` 開啟 `usesCleartextTraffic`,已寫在 `move/app.json` 的 plugins 區塊。對應依賴:
+
+```powershell
+npx expo install expo-build-properties
+```
+
+### 產出 APK 並安裝
+
+```powershell
+eas build -p android --profile preview
+```
+
+- 用 `preview` profile(不是 `production`)會產出 **APK**,可直接側載安裝。`production` 產 AAB 給 Play Store 上架,無法直裝。
+- Build 在雲端跑約 10–20 分鐘,完成後拿 URL:
+  ```powershell
+  eas build:list -p android --limit 1
+  ```
+- 用手機瀏覽器開 `Application Archive URL` 下載 APK,點開安裝(第一次要在系統設定允許該瀏覽器「未知來源安裝」)。
+
+### 驗證連線
+
+裝完 APP 之前,先用手機瀏覽器打 `http://<主機LAN_IP>:3000`,看到 backend 回應(例 `Hello World!`)代表網路層通了。再開 APP 登入。
+
+### 常見錯誤
+
+- **「無法連線至伺服器」**:檢查 (1) 防火牆;(2) `move/.env` 的 IP;(3) `usesCleartextTraffic` 是否在最新一次 build 之後才加(若是,要重新 build)。
+- **`adb executable doesn't seem to work`**:這是 EAS 嘗試自動裝到 emulator 的錯,跟實機部署無關。手動下載 APK 安裝即可,不需 Android Studio。
+- **改 `app.json` / `.env` / `eas.json` 後要重 build**:這些是 build-time 設定,本機 hot reload 改不到 APK 內容。
 
 ## Get a fresh project
 

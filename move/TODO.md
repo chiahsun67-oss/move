@@ -74,9 +74,14 @@
 - [ ] Apple Developer 帳號 / Google Play Console 帳號
 
 ## 8. 開發順序
-- [x] **Step 1**：前端三層 UI（繁中 + 假資料）← **進行中**
+- [x] **Step 1**：前端三層 UI（繁中 + 假資料）
 - [ ] Step 2：表單驗證 + Loading / Error 狀態
-- [ ] Step 3：建立 Node + PostgreSQL 後端 + 對接登入/註冊 API
+- [x] **Step 3**：建立 Node + PostgreSQL 後端 + 對接登入/註冊 API（`backend/`，NestJS + TypeORM，`POST /auth/login` 已通）
 - [ ] Step 4：生物辨識、記住我、忘記密碼完整流程
 - [ ] Step 5：i18n、深色模式、上架前合規頁面
 - [ ] Step 6：TestFlight / 內測 → 正式上架
+  - [x] EAS 帳號登入、`eas build:configure` 完成
+  - [x] Android `preview` profile 內測 APK 產出 + 安裝到本地手機
+  - [x] LAN 連線打通（防火牆 TCP 3000、`EXPO_PUBLIC_API_URL`、`usesCleartextTraffic`）
+  - [ ] iOS `preview` profile 內測（需 Apple Developer 帳號）
+  - [ ] Play Store / App Store 正式上架（`production` profile）

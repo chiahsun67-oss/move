@@ -68,10 +68,25 @@ curl -X POST http://localhost:3000/auth/login \
   -d '{"username":"admin","password":"wmsm2026"}'
 ```
 
+## LAN 存取(給實機 / 其他電腦連線)
+
+預設 `app.listen(3000)` Nest 會綁在 `0.0.0.0`,網路層本身有開放 LAN。被擋住通常是 Windows 防火牆。
+
+開放防火牆(系統管理員 PowerShell,只需做一次):
+
+```powershell
+New-NetFirewallRule -DisplayName "WMSM Backend 3000" -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow
+```
+
+驗證:從同網段的另一台裝置(手機 / 另一台電腦)瀏覽器開 `http://<主機LAN_IP>:3000`,看到回應(例 `Hello World!`)代表通了。
+
+> 前端 EAS Android build 要連 LAN backend 的完整流程見 [`../move/README.md`](../move/README.md#eas-build部署到本地-android-手機)。
+
 ## 常見狀況
 
 - **Port 3000 被佔用**:見下方「手動關閉 Port 3000」,或改 port — `PORT=3001 npm run start:dev`。
 - **連不上 DB**:檢查 `.env` 設定、PostgreSQL 是否啟動、`wmsm` 資料庫是否存在。
+- **手機 / 同網段裝置連不上**:見上方「LAN 存取」,八成是防火牆沒開。
 - **改 schema**:不要靠 `synchronize`(目前是 `false`),用 SQL migration 寫在 `database/migrations/`。
 - **修改 entity 後 query 失敗**:確認 entity 欄位名與 SQL 表欄位有對齊(用 `@Column({ name: 'snake_case' })` 對應)。
 

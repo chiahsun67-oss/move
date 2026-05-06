@@ -55,10 +55,22 @@ npm run web
 
 ## 重要慣例
 
-- **`.env` 不入版控** — DB 連線設定放在 `backend/.env`,內含密碼,已被 `.gitignore` 排除。第一次 clone 後要自己建一份。
+- **`.env` 不入版控** — DB 連線設定放在 `backend/.env`,內含密碼,已被 `.gitignore` 排除。第一次 clone 後要自己建一份。前端的 `move/.env` 也是同樣處理。
 - **DB schema 走 SQL migration** — TypeORM `synchronize` 故意關閉,所有 schema 變更請寫進 `backend/database/migrations/<n>_<name>.sql`。
 - **登入是真的查 DB** — 前端 `hooks/use-auth.tsx` 呼叫後端 `POST /auth/login`,後端用 bcrypt 比對 `users.password`。
-- **跨平台 API URL** — 前端讀 `EXPO_PUBLIC_API_URL`,Android 模擬器要用 `http://10.0.2.2:3000`,見 `move/constants/api.ts`。
+- **跨平台 API URL** — 前端讀 `EXPO_PUBLIC_API_URL`,Android 模擬器要用 `http://10.0.2.2:3000`,實機要用主機 LAN IP(例 `http://192.168.0.21:3000`),見 `move/constants/api.ts`。
+
+## 部署到本地 Android 手機(EAS Build)
+
+實機測試流程簡述,完整指令見 [`move/README.md`](./move/README.md#eas-build部署到本地-android-手機)。
+
+1. 在 `move/.env` 設 `EXPO_PUBLIC_API_URL=http://<主機LAN_IP>:3000`(例 `192.168.0.21`)。
+2. 主機防火牆放行 inbound TCP 3000(以系統管理員執行 PowerShell):
+   ```powershell
+   New-NetFirewallRule -DisplayName "WMSM Backend 3000" -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow
+   ```
+3. 在 `move/` 跑 `eas build -p android --profile preview` 產出 APK,從 expo.dev 下載安裝到手機。
+4. APP 透過 HTTP 走 LAN 連 backend — 已透過 `expo-build-properties` 設 `android.usesCleartextTraffic: true`(見 `move/app.json`),否則 Android 9+ 會擋。
 
 ## 給 Claude Code 用的指引
 

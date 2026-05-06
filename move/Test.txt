@@ -2,10 +2,30 @@
 logein 參考D:\AI\iphome13\move\APP login.webp，文字為中文繁體字型
 APP分為三層 首頁帳號、密碼、忘記密碼、新建帳號，登入後為歡迎使用語，第三層為工作選項
 有什麼遺漏在請提供建議方案
-
+更新所有.md文件及更新上傳githob git push origin main "eas android"
 後端 / 資料庫為Node/Python + PostgreSQL
 第三層「工作選項」選單？
 1. 請另開一個檔案.md，剛建議8點列為待開發任務資料
 2. Node + TypeScript）
 3.(A) 前端三層 UI（繁中 + 假資料）
-    
+    ● 依賴已安裝,我用背景模式啟動 Web dev server。
+                                                                                                                                                                                                                                  
+● Bash(cd D:/AI/iphome13/move && npm run web)                                                                                                                                                                                       ⎿  Running…
+請寫一份啟動servsr流程,寫入 readme.md
+2
+
+NestJS + TypeORM(企業級結構)
+窩後端以wmsm USERS 
+現在主機IP為192.168.0.21，收機APP登入時錯誤訊息，無法連線至伺服器，請幫我設定
+我下一步要建立EAS Build 開發版本建立流程，部署本地手機,請確認流程，
+chiahsun67@gmail.com
+D230215ch0629
+五、EAS Build 開發版本建立流程，部署本地手機
+- [ ] 部署前確認識別資料庫連線的IP。
+- [ ] 確認API資料庫連線認證帳戶與密碼(例如：.evn檔)。
+- [ ] 安裝 EAS CLI在終端機輸入：  npm install -g @expo/eas-cli ，npm install -g eas-cli
+- [ ] 登入 Expo 帳號，在終端機輸入：eas login  ，輸入註冊的帳密。
+- [ ] 配置 EAS Build在終端機輸入：eas build:configure。
+- [ ] 註冊裝置：在終端機輸入 eas device:create
+- [ ] 在終端機輸入：eas build --platform android --profile preview 內部測試分發。
+- [ ] 在終端機輸入：eas build --platform ios --profile preview 內部測試分發。
