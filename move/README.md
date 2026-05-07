@@ -201,6 +201,63 @@ eas build -p android --profile preview
 - **`adb executable doesn't seem to work`**:這是 EAS 嘗試自動裝到 emulator 的錯,跟實機部署無關。手動下載 APK 安裝即可,不需 Android Studio。
 - **改 `app.json` / `.env` / `eas.json` 後要重 build**:這些是 build-time 設定,本機 hot reload 改不到 APK 內容。
 
+## EAS Build:iOS Simulator(免 Apple Developer 帳號)
+
+不需要 $99/年 Apple Developer 帳號,但**最終執行需要一台 macOS 裝置**(Windows / Linux 沒有 iOS Simulator)。Build 本身可以從 Windows 觸發。
+
+### 已配置好的設定
+
+- `app.json` → `ios.bundleIdentifier: "com.chiahsun.move"`(iOS build 必填)
+- `app.json` → `ios.infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads: true`(允許 HTTP 連 LAN backend,等同 Android 的 `usesCleartextTraffic`)
+- `app.json` → `ios.infoPlist.ITSAppUsesNonExemptEncryption: false`(宣告未使用受出口管制的加密,未來 TestFlight / App Store 上架可跳過 Export Compliance 詢問;simulator build 階段沒影響但先設好)
+- `eas.json` → `preview.ios.simulator: true`(產出 simulator-only 的 `.app`,不需要簽憑證)
+
+### 在 Windows / Mac 觸發 build(任一台都可)
+
+```powershell
+cd move
+eas build -p ios --profile preview
+```
+
+雲端 build 約 10–20 分鐘,完成後在 expo.dev 會給你 `Application Archive URL`(`.tar.gz` 內含 `move.app`)。
+
+### 在 Mac 上執行 Simulator
+
+**前置**(每台 Mac 只需一次):
+
+1. App Store 安裝 **Xcode**(免費,~10GB,首次開啟會要求安裝 Command Line Tools)
+2. Xcode 打開 → Settings → Platforms → 確認 iOS Simulator runtime 已下載
+3. 開啟一個模擬器:
+   ```bash
+   open -a Simulator
+   ```
+   或在 Xcode → Window → Devices and Simulators 啟動。
+
+**安裝 build 出來的 .app**:
+
+1. 在 Mac 上下載 EAS 給的 `.tar.gz`
+2. 解壓得到 `move.app` 資料夾
+3. 確認模擬器已開,然後:
+   ```bash
+   xcrun simctl install booted ~/Downloads/move.app
+   xcrun simctl launch booted com.chiahsun.move
+   ```
+
+### iOS Simulator 連 backend 的網路注意事項
+
+| 情境 | `EXPO_PUBLIC_API_URL` 設法 |
+| --- | --- |
+| Mac 跟 backend 是**同一台機器** | `http://localhost:3000` |
+| Mac 跟 backend **不同機器**,在同 LAN | `http://<backend主機LAN_IP>:3000` |
+
+iOS Simulator 把 `localhost` 當成 Mac 自身,不像 Android emulator 要用 `10.0.2.2`。
+
+### 常見錯誤
+
+- **`Bundle identifier is missing`**:`app.json` 沒設 `ios.bundleIdentifier`(已修)。
+- **`The "ios.simulator" option requires distribution: "internal"`**:`eas.json` 的 ios profile 缺 `distribution: "internal"`(已是預設)。
+- **App 起來連不到 API 但瀏覽器能連**:多半是 ATS 沒設好,確認 `app.json` → `ios.infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads: true` 在 build 之前就已存在。
+
 ## Get a fresh project
 
 When you're ready, run:

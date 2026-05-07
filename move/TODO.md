@@ -83,5 +83,6 @@
   - [x] EAS 帳號登入、`eas build:configure` 完成
   - [x] Android `preview` profile 內測 APK 產出 + 安裝到本地手機
   - [x] LAN 連線打通（防火牆 TCP 3000、`EXPO_PUBLIC_API_URL`、`usesCleartextTraffic`）
-  - [ ] iOS `preview` profile 內測（需 Apple Developer 帳號）
+  - [x] iOS Simulator build 設定完成（`ios.bundleIdentifier`、ATS 例外、`eas.json` simulator profile）— 待在 Mac 上 `xcrun simctl install` 跑起來
+  - [ ] iOS 實機內測 / TestFlight（需 Apple Developer 帳號 $99/年）
   - [ ] Play Store / App Store 正式上架（`production` profile）
