@@ -83,6 +83,9 @@
   - [x] EAS 帳號登入、`eas build:configure` 完成
   - [x] Android `preview` profile 內測 APK 產出 + 安裝到本地手機
   - [x] LAN 連線打通（防火牆 TCP 3000、`EXPO_PUBLIC_API_URL`、`usesCleartextTraffic`）
-  - [x] iOS Simulator build 設定完成（`ios.bundleIdentifier`、ATS 例外、`eas.json` simulator profile）— 待在 Mac 上 `xcrun simctl install` 跑起來
+  - [x] iOS Simulator build 設定完成（`ios.bundleIdentifier`、ATS 例外、`eas.json` simulator profile）
+  - [x] EAS preview 環境變數設定 `EXPO_PUBLIC_API_URL=http://192.168.0.21:3000`（本機 `.env` 不會被 EAS build 讀取，必須走 `eas env:create`）
+  - [ ] iOS Simulator UI 驗證（build `50764990-58ba-46e7-80d8-98894af595fd`，待 Mac 上 `xcrun simctl install` 跑起來；此 build 在環境變數設定前觸發，登入會失敗，僅供 UI 驗證）
+  - [ ] 環境變數設定後重新 build Android / iOS preview（功能可用版）
   - [ ] iOS 實機內測 / TestFlight（需 Apple Developer 帳號 $99/年）
   - [ ] Play Store / App Store 正式上架（`production` profile）

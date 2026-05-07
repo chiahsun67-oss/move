@@ -78,6 +78,8 @@ You can start developing by editing the files inside the **app** directory. This
 | Android 模擬器 | `http://10.0.2.2:3000` |
 | Android 實機(LAN) | 必須設成主機 LAN IP,例 `http://192.168.0.21:3000` |
 
+> ⚠️ **本機 dev server(`npm run web`)和 EAS 雲端 build 是兩套不同的環境變數機制,別搞混。**
+
 #### 設定方式 1:臨時環境變數(只影響該次啟動)
 
 ```bash
@@ -85,7 +87,7 @@ You can start developing by editing the files inside the **app** directory. This
 EXPO_PUBLIC_API_URL=http://192.168.x.x:3000 npm run web
 ```
 
-#### 設定方式 2:`.env` 檔(EAS build 必用)
+#### 設定方式 2:本機 `.env` 檔(只給 `npm run web` / Metro 用)
 
 在 `move/` 建立 `.env`(已被 `.gitignore`,不會入版控):
 
@@ -93,7 +95,22 @@ EXPO_PUBLIC_API_URL=http://192.168.x.x:3000 npm run web
 EXPO_PUBLIC_API_URL=http://192.168.0.21:3000
 ```
 
-> `EXPO_PUBLIC_*` 是 build-time 注入,改完一定要 **重啟 Metro / 重 build**,hot reload 不生效。
+> ⚠️ **此檔不會被 EAS build 讀取**——EAS 雲端 build 不會上傳 gitignored 的檔案,所以本機 `.env` 對雲端 build 完全沒效果。EAS build 要走「設定方式 3」。
+
+#### 設定方式 3:EAS 環境變數(EAS 雲端 build 必用)
+
+```powershell
+cd move
+eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value "http://192.168.0.21:3000" --visibility plaintext
+```
+
+設完後所有 `eas build --profile preview`(Android / iOS 都吃)會自動把這個值編進 bundle。檢查目前已設定的 env vars:
+
+```powershell
+eas env:list --environment preview
+```
+
+> `EXPO_PUBLIC_*` 是 **build-time 注入**,改完一定要 **重啟 Metro(本機)** 或 **重新 EAS build(雲端)**,hot reload 不生效。
 
 ### 常見狀況
 
@@ -158,7 +175,10 @@ taskkill /PID <PID> /F
   ```powershell
   New-NetFirewallRule -DisplayName "WMSM Backend 3000" -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow
   ```
-- `move/.env` 設好 `EXPO_PUBLIC_API_URL` 指向主機 LAN IP(見上一節 [API base URL](#api-base-url))。
+- **EAS 環境變數**設好 `EXPO_PUBLIC_API_URL` 指向主機 LAN IP(本機 `.env` 對 EAS build 沒用,見上一節 [API base URL](#api-base-url) 的「設定方式 3」):
+  ```powershell
+  eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value "http://192.168.0.21:3000" --visibility plaintext
+  ```
 - 主機與手機在同一 Wi-Fi。
 
 ### 首次配置(每個專案只需做一次)
@@ -245,12 +265,14 @@ eas build -p ios --profile preview
 
 ### iOS Simulator 連 backend 的網路注意事項
 
-| 情境 | `EXPO_PUBLIC_API_URL` 設法 |
+| 情境 | EAS env var `EXPO_PUBLIC_API_URL` 設法 |
 | --- | --- |
 | Mac 跟 backend 是**同一台機器** | `http://localhost:3000` |
 | Mac 跟 backend **不同機器**,在同 LAN | `http://<backend主機LAN_IP>:3000` |
 
 iOS Simulator 把 `localhost` 當成 Mac 自身,不像 Android emulator 要用 `10.0.2.2`。
+
+> ⚠️ EAS env var 沒設好,build 出來的 APP 會 fallback 到 `move/constants/api.ts` 的預設 `http://localhost:3000`,iOS Simulator 上等於指 Mac 自己,登入會失敗。先做完上一節的 `eas env:create` 再 build。
 
 ### 常見錯誤
 

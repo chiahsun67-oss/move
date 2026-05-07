@@ -29,3 +29,51 @@ D230215ch0629
 - [ ] 註冊裝置：在終端機輸入 eas device:create
 - [ ] 在終端機輸入：eas build --platform android --profile preview 內部測試分發。
 - [ ] 在終端機輸入：eas build --platform ios --profile preview 內部測試分發。
+
+久，~10GB）
+  2. 打開 Xcode → Settings → Platforms → 確認 iOS Simulator runtime 已下載
+  3. 終端機跑：
+  open -a Simulator
+  curl -L -o /tmp/move.tar.gz "<貼上 Application Archive URL>"
+  tar -xzf /tmp/move.tar.gz -C /tmp/
+  xcrun simctl install booted /tmp/move.app
+  xcrun simctl launch booted com.chiahsun.move
+
+  注意 backend 連線
+
+  如果 Mac 跟 backend（你的 Windows，192.168.0.21）是不同機器、同 LAN，請在 build 之前把 move/.env 確認是 http://192.168.0.21:3000（你之前已經設好了 ✅）。Mac 跟 Windows 同 Wi-Fi      
+  即可。
+
+  要我直接 commit + push 嗎？
+
+  跟上次一樣 commit message 用 eas ios simulator，push 到 origin/main，OK 嗎？回「OK」我就推。
+
+✻ Crunched for 1m 28s
+● 推完成 ✅ — 3e7d03a..9d4be72 main -> main                                                                                                                                             
+                                                                                                                                                                                          commit eas ios(9d4be72)變更摘要                                                                                                                                                          
+  move/app.json — ios 區塊加：                                                                                                                                                            - bundleIdentifier: "com.chiahsun.move"      
+  - infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads: true（HTTP 例外，連 LAN backend 用）                                                                                         - infoPlist.ITSAppUsesNonExemptEncryption: false（未來 TestFlight 跳過 Export Compliance）                                                                                                                                                                                                                                                                                    
+  move/eas.json — preview profile 加 ios.simulator: true，不影響既有 Android preview 流程。                                                                                                                                                                                                                                                                                     
+  move/README.md — 新增「EAS Build:iOS Simulator」章節（前置、build 觸發、Mac 上 xcrun simctl install 流程、網路注意事項、常見錯誤）。
+
+  move/TODO.md — Step 6 子任務勾選 iOS Simulator 設定完成，剩 Mac 上實跑 + Apple Developer 帳號相關項目。
+
+  CLAUDE.md — 新增 iOS build 條目，記錄 bundle id、ATS、加密宣告、simulator profile 與實機/TestFlight 的差異。
+
+  GitHub 倉庫已更新：https://github.com/chiahsun67-oss/move
+
+  接下來在 Windows 跑 eas build -p ios --profile preview 觸發雲端 build；完成後把 .tar.gz 拿到 Mac 解壓 → xcrun simctl install booted move.app 即可。
+   OK，等你 Mac 跑起來看完 UI 之後再說。                                                                                                                                                 
+  
+  提醒一下取 build 產物的方式（雲端 build 完成後）：                                                                                                                                       
+  eas build:list -p ios --limit 1                                                                                                                                                       
+
+  複製 Application Archive URL（會是 .tar.gz），到 Mac 上：
+  
+  curl -L -o /tmp/move.tar.gz "<URL>"    
+  tar -xzf /tmp/move.tar.gz -C /tmp/
+  open -a Simulator
+  xcrun simctl install booted /tmp/move.app
+  xcrun simctl launch booted com.chiahsun.move
+
+  UI 驗證有任何問題（畫面跑版、字型缺失、splash 不對、navigation 卡住…）回來告訴我；都正常的話再決定要不要重 build 帶上 EXPO_PUBLIC_API_URL 進入功能驗證。
